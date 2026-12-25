@@ -25,11 +25,6 @@ def login_required(view):
     return wrapped_view
 
 
-
-
-
-
-
 @app.route("/")
 @login_required
 def home():
