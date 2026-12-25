@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore the Unseen | Odisha</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- Navbar: Login/Register vanish once logged in -->
+  <nav class="navbar">
+    <a class="brand" href="{{ url_for('home') }}">Explore the Unseen</a>
+
+    <div class="nav-actions">
+      {% if session.get("user") %}
+        <span class="user-email">{{ session.get("user") }}</span>
+        <a class="btn btn-outline" href="{{ url_for('auth.logout') }}">Logout</a>
+      {% else %}
+        <a class="btn btn-outline" href="{{ url_for('auth.login') }}">Login</a>
+        <a class="btn btn-solid" href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash-wrap">
+        {% for msg in messages %}
+          <div class="flash">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Hero Section (background comes from static/css/style.css -> ../images/odisha-hero.jpg) -->
+  <header class="hero">
+    <h1>Explore the Unseen</h1>
+    <p>Discover the hidden beauty, culture and unforgettable destinations of Odisha.</p>
+
+    <form class="search-box" method="GET" action="{{ url_for('search') }}">
+      <input
+        type="text"
+        name="q"
+        list="destination-options"
+        value="{{ q or '' }}"
+        placeholder="Where do you want to explore?"
+      />
+      <datalist id="destination-options">
+        {% for dest in destinations %}
+          {% if dest is mapping %}
+            <option value="{{ dest.get('name') or dest.get('title') or '' }}"></option>
+          {% else %}
+            <option value="{{ dest }}"></option>
+          {% endif %}
+        {% endfor %}
+      </datalist>
+      <button class="explore-btn" type="submit">Explore →</button>
+    </form>
+  </header>
+
+  <!-- Selectable Destinations Grid / Search Results -->
+  <main class="destinations-section">
+    <h2 class="section-title">
+      {% if q %}Results for "{{ q }}"{% else %}Popular Destinations in Odisha{% endif %}
+    </h2>
+
+    <div class="grid {% if q %}search-results-layout{% endif %}">
+      {% for dest in destinations %}
+        {% set title = (dest.get("name") or dest.get("title") or "Destination") if dest is mapping else dest %}
+        {% set raw_imgs = (dest.get("Image_url") or dest.get("image_url") or dest.get("image") or dest.get("photo") or "") if dest is mapping else "" %}
+        {% set img_list = raw_imgs.split(",") | map("trim") | reject("equalto", "") | list %}
+
+        {% if q %}
+          <!-- Search result view: Description on the left, all photos on the right -->
+          <div class="detail-row">
+            <div class="detail-info">
+              <h3>{{ title }}</h3>
+              {% if dest is mapping and dest.get("location") %}
+                <p class="card-location">{{ dest.get("location") }}</p>
+              {% endif %}
+              {% if dest is mapping and dest.get("description") %}
+                <p class="card-desc">{{ dest.get("description") }}</p>
+              {% endif %}
+            </div>
+
+            {% if img_list %}
+              <div class="detail-photos">
+                {% for img in img_list %}
+                  <img
+                    class="detail-photo"
+                    src="{{ img if img.startswith('http') else url_for('static', filename=img.lstrip('/')) }}"
+                    alt="{{ title }}"
+                  />
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% else %}
+          <!-- Homepage view: normal card grid -->
+          <div class="card">
+            {% if img_list %}
+              <img
+                class="card-photo"
+                src="{{ img_list[0] if img_list[0].startswith('http') else url_for('static', filename=img_list[0].lstrip('/')) }}"
+                alt="{{ title }}"
+              />
+            {% endif %}
+
+            <a class="card-body-link" href="{{ url_for('search', q=title) }}">
+              <div class="card-body">
+                <h3>{{ title }}</h3>
+                {% if dest is mapping and dest.get("location") %}
+                  <p class="card-location">{{ dest.get("location") }}</p>
+                {% endif %}
+                {% if dest is mapping and dest.get("description") %}
+                  <p class="card-desc">{{ dest.get("description") }}</p>
+                {% endif %}
+              </div>
+            </a>
+          </div>
+        {% endif %}
+      {% else %}
+        <p>No destinations found.</p>
+      {% endfor %}
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

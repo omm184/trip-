@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | Explore the Unseen</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #102b23;
+            color: #f5f0e5;
+        }
+
+        .container {
+            width: 380px;
+            padding: 40px;
+            background: #193b30;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px #0005;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #d9b978;
+        }
+
+        p {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #d0d5ca;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0;
+            border: 1px solid #526b5e;
+            border-radius: 7px;
+            background: #102b23;
+            color: white;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 7px;
+            background: #d9b978;
+            color: #102b23;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #edcf91;
+        }
+
+        a {
+            color: #d9b978;
+            text-decoration: none;
+        }
+
+        .bottom {
+            margin-top: 22px;
+            font-size: 14px;
+        }
+
+        .message {
+            color: #ffd28a;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Join Us</h1>
+    <p>Discover the hidden beauty of Odisha.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form action="{{ url_for('auth.register') }}" method="POST">
+
+        <input type="text"
+               name="username"
+               placeholder="Username"
+               required>
+
+        <input type="email"
+               name="email"
+               placeholder="Email Address"
+               required>
+
+        <input type="password"
+               name="password"
+               placeholder="Password"
+               required>
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    <p class="bottom">
+        Already have an account?
+        <a href="{{ url_for('auth.login') }}">Login</a>
+    </p>
+
+</div>
+
+</body>
+</html>
